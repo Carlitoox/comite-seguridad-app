@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    environment:
+      SA_PASSWORD: "YourPassword123"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - comite-network
+
+  backend:
+    build: ./backend
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      DB_SERVER: sqlserver
+      DB_NAME: comite_seguridad
+      DB_USER: sa
+      DB_PASSWORD: YourPassword123
+      DB_PORT: 1433
+      JWT_SECRET: your-super-secret-jwt-key-here
+      JWT_REFRESH_SECRET: your-super-secret-refresh-key-here
+    depends_on:
+      - sqlserver
+    networks:
+      - comite-network
+    restart: unless-stopped
+
+volumes:
+  sqlserver_data:
+
+networks:
+  comite-network:
+    driver: bridge
